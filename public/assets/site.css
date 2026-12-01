@@ -684,3 +684,13 @@ connector-model[data-failed] .model-fallback{margin:0 auto;position:absolute;bot
   .inspection-facts>div{transition:none}
 }
 html[data-motion=off] .inspection-facts>div{transition:none}
+
+.funding-strip{background:#183630;color:#f4eee1;text-align:center;border-bottom:1px solid #52766b}
+.funding-strip a{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.65rem 1rem;color:inherit;text-decoration:none;font-size:.83rem;line-height:1.45}
+.funding-strip time{font:inherit;white-space:nowrap;color:#c3decf}
+.funding-strip a:hover strong,.funding-strip a:focus-visible strong{text-decoration:underline;text-underline-offset:.2em}
+.company-address{white-space:normal;font-style:normal;line-height:1.55;margin:1.4rem 0}
+.press-story{max-width:52rem;padding-block:clamp(3rem,8vw,7rem)}
+.press-story h1{font-size:clamp(2.3rem,6vw,4.5rem);line-height:1.05}
+.press-story>p{max-width:65ch;font-size:1.1rem;line-height:1.7;margin-block:1.4rem}
+@media(max-width:540px){.funding-strip a{text-align:left;gap:.55rem;font-size:.75rem}}

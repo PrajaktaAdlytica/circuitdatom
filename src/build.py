@@ -25,7 +25,7 @@ FAQ=[
  ('Who signs off on a real part?','Your authorized engineer owns qualification and release. Your library owner controls changes to released libraries.'),
  ('What if evidence is incomplete?','The review names the missing item, its owner and next action. The case can remain open.'),
  ('What files should we prepare?','Licensed datasheets, authorized board and library revisions, and prior decisions in one component family. Agree how to exchange them before sharing.'),
- ('How much does the evaluation cost?','The evaluation is scoped and quoted during discovery. The proposed annual team license is $60,000 with part-library tiers.'),
+ ('How much does the evaluation cost?','The evaluation is scoped and quoted during discovery. Annual team licenses are quoted in Czech koruna (CZK) by part-library tier.'),
 ]
 def product(s): return '/products/'+s+'/'
 MODULE_ICONS = {
@@ -62,17 +62,32 @@ def navigation():
     {a(D,icon('crosshair')+'Demo','text nav-link')}<details><summary>{icon('books')}Resources</summary><div class="dropdown">{a('/resources/','Resource library')}{a('/resources/#example','Annotated record')}{a('/resources/#scorecard','Evaluation scorecard')}{a('/trust/','Trust and permissions')}{a('/sources/','Sources')}</div></details>
     {a('/pricing/',icon('ruler')+'Pricing','text nav-link')}{a('/sign-in/','Sign in','mobile-only')}{a(P,'Request a paid evaluation','mobile-only button primary')}</nav>
     <div class="nav-actions">{a('/sign-in/','Sign in')}{a(P,'Request a paid evaluation','button primary')}</div></div></header>'''
+NEWS = '/news/redqueen-fund-investment/'
+FUNDING = 'CircuitDatum raises USD 625,000 from RedQueen Fund'
+CONTACT = '<address class="company-address">Ctiboř ev. č. 15<br>394 68&nbsp; Žirovnice<br>CZECHIA<br><span>hello@circuitdatum.com</span></address>'
+
+def funding_strip():
+    return f'<aside class="funding-strip" aria-label="Company news"><a href="{NEWS}"><time datetime="2026-10-25">25. 10. 2026</time><strong>{FUNDING}</strong><span aria-hidden="true">↗</span></a></aside>'
+
+def news():
+    body = f'''<article class="press-story wrap"><header><p class="kicker">Company news · <time datetime="2026-10-25">25. 10. 2026</time></p><h1>{FUNDING}</h1></header>
+    <p>CircuitDatum, an electronics startup based in Žirovnice, Czechia, has raised USD 625,000 from RedQueen Fund.</p>
+    <p>For a component engineer, a matching package code is only the start of a substitution review. A connector can fit the same listing and still assign a different signal to a pin or exceed the clearance on a particular board revision.</p>
+    <p>CircuitDatum’s Component Fit Review preview shows how an engineer can trace a suggested mismatch to a datasheet table and the board drawing, then record a decision for that revision. Its public walkthrough uses fictional parts and records. Qualification and release remain with the engineering team.</p>
+    <p><a href="{D}">Inspect the connector case</a> · <a href="https://redqueenfund.com/">RedQueen Fund</a></p></article>'''
+    page(NEWS, FUNDING, 'Funding announcement from CircuitDatum in Žirovnice, Czechia.', body)
+
 def footer():
     marks={'Products':'cpu','Explore':'crosshair','Resources':'books','Company':'briefcase','Trust':'shield-check'}
     groups=[
      ('Products',[(product(m[0]),m[1]) for m in MODULES]),
      ('Explore',[('/platform/','Platform'),('/use-cases/','Use cases'),('/integrations/','Integrations'),(D,'Fictional demo')]),
      ('Resources',[('/resources/','Resource library'),('/resources/#scorecard','Evaluation scorecard'),('/sources/','Sources'),('/pricing/','Pricing')]),
-     ('Company',[('/about/','About'),('/contact/','Contact'),(P,'Paid evaluation'),('/sign-in/','Sign in')]),
+     ('Company',[('/about/','About'),(NEWS,'Company news'),('/contact/','Contact'),(P,'Paid evaluation'),('/sign-in/','Sign in')]),
      ('Trust',[('/trust/','Trust and permissions'),('/privacy/','Privacy'),('/terms/','Terms')])]
     return f'''<footer class="footer" data-environment="terminal"><div class="wrap"><div class="footer-head">{brand()}<span>Board-level evidence for component engineering.</span></div>
     <div class="footer-grid">{''.join(f'<div><h2>{icon(marks[name])}{name}</h2>{"".join(a(u,t) for u,t in links)}</div>' for name,links in groups)}</div>
-    <div class="footer-base"><span>© CircuitDatum</span><span>Research-stage product concept</span><button id="motion-switch" type="button" aria-pressed="false">{icon('sliders-horizontal')}<span data-label>Reduce motion</span></button></div></div></footer>'''
+    {CONTACT}<div class="footer-base"><span>© CircuitDatum</span><span>Research-stage product concept</span><button id="motion-switch" type="button" aria-pressed="false">{icon('sliders-horizontal')}<span data-label>Reduce motion</span></button></div></div></footer>'''
 def page(path,title,description,body,ident='',hero=False,workbench=False):
     dest=PUBLIC/path.strip('/')
     dest.mkdir(parents=True,exist_ok=True)
@@ -88,7 +103,7 @@ def page(path,title,description,body,ident='',hero=False,workbench=False):
     {'<script defer src="/assets/hero.js"></script>' if hero else ''}
     {'<script defer src="/assets/demo.js"></script>' if workbench else ''}
     </head><body data-page="{ident}"><a class="skip" href="#content">Skip to content</a>{navigation()}
-    <main id="content">{body}</main>{footer()}</body></html>''')
+    <main id="content">{funding_strip()}{body}</main>{footer()}</body></html>''')
 def heading(k,t,d='',direction='up'):
     return f'<div class="section-heading" data-reveal="{direction}"><p class="kicker">{k}</p><h2>{t}</h2>{f"<p>{d}</p>" if d else ""}</div>'
 def art(name,kind=''):
@@ -123,7 +138,7 @@ def preview():
     return f'''<div class="example-panel" data-reveal="up"><div class="example-head"><b>Component Fit Review</b><span>{DEMO}</span></div><div class="example-body">
     <div class="example-queue"><small>CASE QUEUE</small><span><b>CD-019</b> · J14 <em>Two findings</em></span><span><b>CD-020</b> · J22 <em>Needs evidence</em></span></div>
     <div class="example-inspection">{art('component-fit-review')}<div class="example-rule"><span>{icon('ruler')}Mask opening</span><b>3.40 mm <span>/ 3.20 mm max</span></b></div></div>
-    <div class="example-source"><div class="example-citation"><small>DS-ALT-C6 · REV 2</small><b>Pin 4 · FAULT_N</b><p>15 Oct 2026 · p. 3 · table 2</p></div><div class="example-disposition"><small>ENGINEERING DISPOSITION</small><b>{icon('clipboard-text')}Rejected for Rev D</b></div></div></div></div>'''
+    <div class="example-source"><div class="example-citation"><small>DS-ALT-C6 · REV 2</small><b>Pin 4 · FAULT_N</b><p>15. 10. 2026 · p. 3 · table 2</p></div><div class="example-disposition"><small>ENGINEERING DISPOSITION</small><b>{icon('clipboard-text')}Rejected for Rev D</b></div></div></div></div>'''
 def use_cards(horizontal=False):
     return f'<div class="{"use-track" if horizontal else "use-grid"}">'+''.join(f'''<article class="use-card" id="{u[0]}">{art(u[4])}<div><p class="kicker">{icon(MODULE_ICONS[u[4]])}{u[1]}</p><h3>{u[2]}</h3><p>{u[3]}</p>{a(product(u[4]),"Explore "+M[u[4]][1])}</div></article>''' for u in USES)+'</div>'
 def full_home():
@@ -156,7 +171,7 @@ def full_home():
     <section class="section wrap split" data-environment="schematic">{heading('Integration and permissions','Work alongside sourcing and ECAD.','Start with authorized files for one family. Agree on data format, rights and transfer during scoping.','left')}<div data-reveal="right">{art('permission')}</div><div class="actions">{a('/integrations/','Explore integration scope','button outline')}{a('/trust/','Review data requirements')}</div></section>
     <section class="section tint" data-environment="copper"><div class="wrap split">{heading('Illustrative review prompts','The questions we want engineering leads to answer.','Customer feedback pending. The fictional record helps us ask how teams handle alternates today.','left')}<div class="feedback" data-reveal="down"><p>Where do you reopen a datasheet after a cross-reference?</p><p>Which board constraint is hardest to verify?</p><p>Would this record support the engineering handoff?</p>{a('/contact/?interest=feedback','Give feedback on the example')}</div></div></section>
     <section class="section wrap split" data-environment="protocol">{heading('Paid evaluation','Replay one component family against your current process.','Bring licensed datasheets, an authorized board library and closed cases. Compare up to 100 candidates against your existing review process.','left')}<div class="score-preview" data-reveal="right"><p class="kicker">Evaluation scorecard</p><b>Missed board-specific discrepancies</b><b>False compatibility suggestions</b><b>Engineer minutes</b>{a('/assets/scorecard.xlsx','Download the scorecard')}</div><div>{a(P,'Request a paid evaluation','button dark-button')}</div></section>
-    <section class="section dark" data-environment="ledger"><div class="wrap">{heading('Pricing','Start with a scoped evaluation.')}<div class="pricing-grid" data-reveal="up"><article><p class="kicker">Component Fit Review</p><h3>Quoted after scoping</h3><p>One family, an agreed baseline, and a reviewer readout.</p></article><article><p class="kicker">Annual team license hypothesis</p><h3>$60,000 <small>/ year</small></h3><p>Proposed part-library tiers and individually scoped implementation.</p></article></div><div class="section-link">{a('/pricing/','See pricing and scope','button outline')}</div></div></section>
+    <section class="section dark" data-environment="ledger"><div class="wrap">{heading('Pricing','Start with a scoped evaluation.')}<div class="pricing-grid" data-reveal="up"><article><p class="kicker">Component Fit Review</p><h3>Quoted in CZK after scoping</h3><p>One family, an agreed baseline, and a reviewer readout.</p></article><article><p class="kicker">Annual team license hypothesis</p><h3>Annual quote in CZK</h3><p>Proposed part-library tiers and individually scoped implementation.</p></article></div><div class="section-link">{a('/pricing/','See pricing and scope','button outline')}</div></div></section>
     <section class="section wrap split" data-environment="appendix">{heading('Questions','What to know before an evaluation.','Start with a candidate and a specific engineering decision.','left')}{faq()}</section>{close()}'''
     page('/','Board-level replacement verification','Source-linked component replacement review against an exact board revision.',body,'home',True)
 def products():
@@ -206,7 +221,7 @@ def form(mode):
       <div class="form-result" role="status" hidden></div></form>'''
 def scope():
     return '''<div class="scope-card"><p class="kicker">Proposed evaluation scope</p><h3>Component Fit Review</h3>
-    <dl><div><dt>Component family</dt><dd>One</dd></div><div><dt>Closed cases</dt><dd>Up to 100</dd></div><div><dt>Evaluation price</dt><dd>Quoted after scoping</dd></div><div><dt>Annual license</dt><dd>$60,000 hypothesis</dd></div><div><dt>Data access</dt><dd>Awaits confirmation</dd></div></dl></div>'''
+    <dl><div><dt>Component family</dt><dd>One</dd></div><div><dt>Closed cases</dt><dd>Up to 100</dd></div><div><dt>Evaluation price</dt><dd>Quoted in CZK after scoping</dd></div><div><dt>Annual license</dt><dd>Quoted in CZK</dd></div><div><dt>Data access</dt><dd>Awaits confirmation</dd></div></dl></div>'''
 def doc_sections(rows):
     return '<section class="section wrap doc-body" data-environment="appendix">'+''.join(f'<article data-reveal="up"><h2>{t}</h2><p>{d}</p></article>' for t,d in rows)+'</section>'
 def support():
@@ -224,7 +239,7 @@ def support():
     body+='<section class="section wrap"> <div class="use-grid">'+''.join(f'<article class="use-card" id="{key}" data-reveal="up">{art(v)}<div><h3>{title}</h3><p>{desc}</p>{a(url,cta)}</div></article>' for key,title,desc,url,cta,v in cards)+'</div></section>'
     page('/resources/','Resources','Annotated example, scorecard and primary sources.',body)
     body=hero('Pricing','Price the evaluation around the engineering work.','Start with the fictional walkthrough or scope one paid engineering comparison.',scope(),pair((P,'Request a paid evaluation'),(D,'Open the demo')))
-    body+=f'<section class="section wrap">{heading("Engagement options","Compare scope and pricing.")}<div class="pricing-grid pricing-light"><article><p class="kicker">Concept walkthrough</p><h3>Fictional demo</h3><p>Two sample cases, original source excerpts and a sample record.</p>{a(D,"Open the demo")}</article><article><p class="kicker">Paid evaluation</p><h3>Scoped quote</h3><p>One component family, up to 100 candidates, named reviewer and an agreed baseline.</p>{a(P,"Request a paid evaluation")}</article><article><p class="kicker">Annual license hypothesis</p><h3>$60,000 / year</h3><p>Proposed engineering team license. Part-library tiers, implementation and renewal terms are separately scoped.</p>{a("/pilot/?interest=license","Discuss annual scope")}</article></div></section>'
+    body+=f'<section class="section wrap">{heading("Engagement options","Compare scope and pricing.")}<div class="pricing-grid pricing-light"><article><p class="kicker">Concept walkthrough</p><h3>Fictional demo</h3><p>Two sample cases, original source excerpts and a sample record.</p>{a(D,"Open the demo")}</article><article><p class="kicker">Paid evaluation</p><h3>Scoped CZK quote</h3><p>One component family, up to 100 candidates, named reviewer and an agreed baseline.</p>{a(P,"Request a paid evaluation")}</article><article><p class="kicker">Annual license hypothesis</p><h3>Annual quote in CZK</h3><p>Proposed engineering team license. Part-library tiers, implementation and renewal terms are separately scoped.</p>{a("/pilot/?interest=license","Discuss annual scope")}</article></div></section>'
     page('/pricing/','Pricing','Review the quoted evaluation and proposed annual license.',body)
     body=hero('Paid pilot','Compare one component family with your current review process.','Agree on data rights and review responsibilities before replay. Bring licensed datasheets, an authorized board library and closed cases.',scope(),a('#pilot-form','Go to evaluation intake','button primary'))
     body+=f'''<section class="section wrap intake-layout" id="pilot-form" data-environment="protocol"><aside>{heading('Before the pilot','Agree scope and review roles.','Identify the budget owner, data owner and engineering reviewer.')}{map_rows([('Authorize the sources','Licensed datasheets and permitted design library'),('Agree the baseline','Up to 100 closed-case candidate replacements'),('Review the results','Missed discrepancies, false compatibility and engineer minutes')])}<div class="section-link">{a('/assets/scorecard.xlsx','Download the scorecard')}</div></aside>{form('pilot')}</section>'''
@@ -234,7 +249,7 @@ def support():
     body=hero('Company','Board-level evidence for replacement-part decisions.','Our mission is to help component engineers make substitution decisions they can explain and review. Component Fit Review is the first proposed paid evaluation.','<figure class="photo-frame"><img src="/assets/board-macro.jpg" alt="Illustrative electronics inspection bench"></figure>',pair(('/contact/','Talk about your workflow'),('/platform/','Explore the platform')))+doc_sections([('The work','Document AI surfaces functions, dimensions and tolerances from authorized sources. The board check puts the candidate against a specific design revision.'),('The team in scope','Component engineers, PCB designers and library managers at industrial OEMs and contract electronics manufacturers.')])
     page('/about/','About','CircuitDatum’s mission and research-stage product focus.',body)
     body=hero('Contact','Talk through a replacement-part workflow.','Reach out about an evaluation, guided demo, potential integration or feedback on the fictional record.',art('permission'),a('#contact-form','Go to contact form','button primary'))
-    body+=f'<section class="section wrap intake-layout" id="contact-form"><aside>{heading("Ways to connect","Start with the engineering question.","Share which part, board revision and decision matter for your team.")}{a(D,"Explore the self-guided demo")}</aside>{form("contact")}</section>'
+    body+=f'<section class="section wrap intake-layout" id="contact-form"><aside>{heading("Ways to connect","Start with the engineering question.","Share which part, board revision and decision matter for your team.")}{CONTACT}{a(D,"Explore the self-guided demo")}</aside>{form("contact")}</section>'
     page('/contact/','Contact','Paid evaluation, guided demo, partner and general inquiries.',body,'contact')
     refs=[
       ('Siemens Valor NPI','https://www.siemens.com/en-us/products/pcb/valor/valor-npi/','PCB manufacturing and component fit context.'),
@@ -287,10 +302,10 @@ def demo_pages():
     fields=[('Budget owner','Dev Malen · Component Engineering Manager'),('Reviewer and operator','Mira Sen · Component engineer. Tessa Vale · ECAD library manager and data owner.'),
       ('Integration owner','Noel Iyer · Manufacturing systems lead'),('Permission status','Demo fixtures only. Representative records await explicit authorization.'),
       ('Current process','Cross-reference shortlist, datasheet comparison, ECAD and DFM review, engineering disposition.'),
-      ('Commercial status','Quote and signed scope pending. Proposed annual license $60,000 with part-library tiers.'),
+      ('Commercial status','Quote and signed scope pending. Annual license quoted in CZK by part-library tier.'),
       ('Success threshold','Pending agreement with the sponsor and reviewer.'),
       ('Next action','Review a representative closed case with the budget owner, engineer and data owner.')]
-    body+=f'<section class="section wrap split"><div class="scope-card"><h2>Proposed evaluation</h2><dl>{"".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t,d in fields)}</dl></div><div>{heading("Simulated activities","Discovery and permissions")}{map_rows([("22 Oct 2026","Discovery entered"),("23 Oct 2026","Library permission requested"),("26 Oct 2026","Simulated reviewer confirmed")])}{pair(("/demo/cases/CD-019/","Open CD-019"),("/demo/cases/CD-020/","Open CD-020"))}</div></section>'
+    body+=f'<section class="section wrap split"><div class="scope-card"><h2>Proposed evaluation</h2><dl>{"".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t,d in fields)}</dl></div><div>{heading("Simulated activities","Discovery and permissions")}{map_rows([("22. 10. 2026","Discovery entered"),("23. 10. 2026","Library permission requested"),("26. 10. 2026","Simulated reviewer confirmed")])}{pair(("/demo/cases/CD-019/","Open CD-019"),("/demo/cases/CD-020/","Open CD-020"))}</div></section>'
     page('/demo/account/','Simulated pilot account','Fictional account, access status and next commercial action.',body,'account')
 
 if __name__=='__main__':
@@ -298,3 +313,4 @@ if __name__=='__main__':
     products()
     support()
     demo_pages()
+    news()

@@ -66,7 +66,7 @@
     const ref = record.findings[f].source_references[r];
     const source = data.sources.find(s => s.id===ref.id);
     openingButton = button.id;
-    panel.innerHTML = `<p class="kicker">${mark}</p><h2 id="source-heading" tabindex="-1">Source evidence</h2><b>${safe(source.title)}</b><p class="source-meta">${safe(source.id)} · ${safe(source.version)} · ${safe(source.version_date)}</p><p>${safe(ref.locator)}</p><blockquote>${safe(ref.excerpt)}</blockquote><button class="small-button" type="button" id="close-source"><span class="tool-icon" data-icon="arrow-left" aria-hidden="true"></span>Back to finding</button>`;
+    panel.innerHTML = `<p class="kicker">${mark}</p><h2 id="source-heading" tabindex="-1">Source evidence</h2><b>${safe(source.title)}</b><p class="source-meta">${safe(source.id)} · ${safe(source.version)} · ${safe(new Intl.DateTimeFormat('cs-CZ', {timeZone:'UTC'}).format(new Date(source.version_date)))}</p><p>${safe(ref.locator)}</p><blockquote>${safe(ref.excerpt)}</blockquote><button class="small-button" type="button" id="close-source"><span class="tool-icon" data-icon="arrow-left" aria-hidden="true"></span>Back to finding</button>`;
     get('source-heading').focus({preventScroll:true});
     if(matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({behavior:'instant',block:'start'});
     event('open-source');
