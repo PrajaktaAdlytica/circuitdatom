@@ -83,7 +83,7 @@ def footer():
      ('Products',[(product(m[0]),m[1]) for m in MODULES]),
      ('Explore',[('/platform/','Platform'),('/use-cases/','Use cases'),('/integrations/','Integrations'),(D,'Fictional demo')]),
      ('Resources',[('/resources/','Resource library'),('/resources/#scorecard','Evaluation scorecard'),('/sources/','Sources'),('/pricing/','Pricing')]),
-     ('Company',[('/about/','About'),(NEWS,'Company news'),('/contact/','Contact'),(P,'Paid evaluation'),('/sign-in/','Sign in')]),
+     ('Company',[('/about/','About'),('/team/','Team'),(NEWS,'Company news'),('/contact/','Contact'),(P,'Paid evaluation'),('/sign-in/','Sign in')]),
      ('Trust',[('/trust/','Trust and permissions'),('/privacy/','Privacy'),('/terms/','Terms')])]
     return f'''<footer class="footer" data-environment="terminal"><div class="wrap"><div class="footer-head">{brand()}<span>Board-level evidence for component engineering.</span></div>
     <div class="footer-grid">{''.join(f'<div><h2>{icon(marks[name])}{name}</h2>{"".join(a(u,t) for u,t in links)}</div>' for name,links in groups)}</div>
@@ -91,19 +91,23 @@ def footer():
 def page(path,title,description,body,ident='',hero=False,workbench=False):
     dest=PUBLIC/path.strip('/')
     dest.mkdir(parents=True,exist_ok=True)
-    (dest/'index.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+    team_style = '<link rel="stylesheet" href="/assets/team.css">' if path in ('/', '/team/') else ''
+    document=f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{E(description,quote=True)}">
     <meta name="theme-color" content="#0b1515">
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/brand/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
-    <link rel="preload" href="/assets/manrope.woff2" as="font" crossorigin type="font/woff2"><link rel="stylesheet" href="/assets/site.css">
+    <link rel="preload" href="/assets/manrope.woff2" as="font" crossorigin type="font/woff2"><link rel="stylesheet" href="/assets/site.css">{team_style}
     <title>{E(title)} — CircuitDatum</title><script defer src="/assets/vendor/gsap.min.js"></script><script defer src="/assets/vendor/ScrollTrigger.min.js"></script>
     <script defer src="/assets/vendor/lenis.min.js"></script><script defer src="/assets/site.js"></script>
     {'<script defer src="/assets/hero.js"></script>' if hero else ''}
     {'<script defer src="/assets/demo.js"></script>' if workbench else ''}
     </head><body data-page="{ident}"><a class="skip" href="#content">Skip to content</a>{navigation()}
-    <main id="content">{funding_strip()}{body}</main>{footer()}</body></html>''')
+    <main id="content">{funding_strip()}{body}</main>{footer()}</body></html>'''
+    if path == '/team/':
+        document = '\n'.join(line.rstrip() for line in document.splitlines())
+    (dest/'index.html').write_text(document)
 def heading(k,t,d='',direction='up'):
     return f'<div class="section-heading" data-reveal="{direction}"><p class="kicker">{k}</p><h2>{t}</h2>{f"<p>{d}</p>" if d else ""}</div>'
 def art(name,kind=''):
@@ -173,7 +177,11 @@ def full_home():
     <section class="section wrap split" data-environment="protocol">{heading('Paid evaluation','Replay one component family against your current process.','Bring licensed datasheets, an authorized board library and closed cases. Compare up to 100 candidates against your existing review process.','left')}<div class="score-preview" data-reveal="right"><p class="kicker">Evaluation scorecard</p><b>Missed board-specific discrepancies</b><b>False compatibility suggestions</b><b>Engineer minutes</b>{a('/assets/scorecard.xlsx','Download the scorecard')}</div><div>{a(P,'Request a paid evaluation','button dark-button')}</div></section>
     <section class="section dark" data-environment="ledger"><div class="wrap">{heading('Pricing','Start with a scoped evaluation.')}<div class="pricing-grid" data-reveal="up"><article><p class="kicker">Component Fit Review</p><h3>Quoted in CZK after scoping</h3><p>One family, an agreed baseline, and a reviewer readout.</p></article><article><p class="kicker">Annual team license hypothesis</p><h3>Annual quote in CZK</h3><p>Proposed part-library tiers and individually scoped implementation.</p></article></div><div class="section-link">{a('/pricing/','See pricing and scope','button outline')}</div></div></section>
     <section class="section wrap split" data-environment="appendix">{heading('Questions','What to know before an evaluation.','Start with a candidate and a specific engineering decision.','left')}{faq()}</section>{close()}'''
-    page('/','Board-level replacement verification','Source-linked component replacement review against an exact board revision.',body,'home',True)
+    page('/','Board-level replacement verification','Source-linked component replacement review against an exact board revision.',body+(ROOT/'src/team-home.html').read_text(),'home',True)
+
+def team_page():
+    page('/team/','Team','Meet the people behind CircuitDatum.',(ROOT/'src/team-page.html').read_text())
+
 def products():
     for i,(slug,name,title,summary,unit,inputs,workflow,outcome,owner) in enumerate(MODULES):
         nxt=MODULES[(i+1)%4]
@@ -310,6 +318,7 @@ def demo_pages():
 
 if __name__=='__main__':
     full_home()
+    team_page()
     products()
     support()
     demo_pages()
